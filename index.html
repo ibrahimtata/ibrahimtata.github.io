@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Defense Operations Center</title>
+    <!-- Include Chart.js for professional graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.1">
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-overlay" class="login-overlay active">
+        <canvas id="login-canvas"></canvas>
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="shield-icon"></div>
+                <h2>Security Operations Center</h2>
+            </div>
+            <p class="login-subtitle">DDoS Mitigation Platform v2.4</p>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Operator ID</label>
+                    <input type="text" id="username" placeholder="ibrahim" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Passkey</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="••••••••" required>
+                        <span class="password-toggle" data-target="password">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">Authenticate & Subnet Access</button>
+            </form>
+            <div class="login-footer">Unauthorized access is strictly prohibited.</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="app-container" class="dashboard-container hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="shield-icon small"></div>
+                <span>DevSecOps</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" data-target="panel-overview"><span>📊</span> Overview Flow</a>
+                <a href="#" class="nav-item" data-target="panel-analytics"><span>📈</span> Advanced Analytics</a>
+                <a href="#" class="nav-item" data-target="panel-intel"><span>🌐</span> Threat Intel</a>
+                <a href="#" class="nav-item" data-target="panel-logs"><span>📋</span> Incident Logs</a>
+                <a href="#" class="nav-item" data-target="panel-policy"><span>🛡️</span> Policy Rules</a>
+                <a href="#" class="nav-item" data-target="panel-users"><span>👤</span> User Management</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="user-id" id="logged-in-user">Logged in as: -</span>
+                <a href="#" id="logout-btn" class="logout">Disconnect</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>Real-time Flow Analytics</h1>
+                    <span class="subtitle">Global Network Visibility</span>
+                </div>
+                <div class="header-right">
+                    <div id="system-status" class="status-badge safe">
+                        <span class="pulse"></span>
+                        <span id="status-text">POSTURE: SECURE</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Dashboard Content (Togglable) -->
+            <div id="panel-overview" class="content-panel active">
+                <div class="split-dashboard">
+                
+                <!-- TCP VIEW COLUMN -->
+                <div class="split-col tcp-col">
+                    <h2 class="col-title"><span class="dot red"></span> TCP / SYN Flow</h2>
+                    
+                    <section class="kpi-grid">
+                        <div class="kpi-card tcp-theme">
+                            <div class="kpi-title">TCP Bandwidth</div>
+                            <div class="kpi-value"><span id="metric-bw-tcp">0.0</span> <span class="unit">Mbps</span></div>
+                        </div>
+                        <div class="kpi-card tcp-theme">
+                            <div class="kpi-title">TCP Packets</div>
+                            <div class="kpi-value"><span id="metric-pps-tcp">0</span> <span class="unit">pps</span></div>
+                        </div>
+                        <div class="kpi-card tcp-theme">
+                            <div class="kpi-title">TCP Connections</div>
+                            <div class="kpi-value"><span id="metric-conn-tcp">0</span></div>
+                        </div>
+                        <div class="kpi-card highlight-danger">
+                            <div class="kpi-title">Scrubbed TCP</div>
+                            <div class="kpi-value text-danger"><span id="metric-blocked-tcp">0</span> <span class="unit">pkts/s</span></div>
+                        </div>
+                    </section>
+
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3>TCP Volume Over Time</h3>
+                        </div>
+                        <div class="chart-container small-chart">
+                            <canvas id="trafficVolumeChartTcp"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel canvas-panel">
+                        <div class="panel-header">
+                            <h3>Live TCP Nodes</h3>
+                        </div>
+                        <div class="canvas-wrapper small-canvas">
+                            <canvas id="networkCanvasTcp"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UDP VIEW COLUMN -->
+                <div class="split-col udp-col">
+                    <h2 class="col-title"><span class="dot yellow"></span> UDP / AMP Flow</h2>
+                    
+                    <section class="kpi-grid">
+                        <div class="kpi-card udp-theme">
+                            <div class="kpi-title">UDP Bandwidth</div>
+                            <div class="kpi-value"><span id="metric-bw-udp">0.0</span> <span class="unit">Mbps</span></div>
+                        </div>
+                        <div class="kpi-card udp-theme">
+                            <div class="kpi-title">UDP Packets</div>
+                            <div class="kpi-value"><span id="metric-pps-udp">0</span> <span class="unit">pps</span></div>
+                        </div>
+                        <div class="kpi-card udp-theme" style="visibility: hidden;">
+                            <div class="kpi-title">Connections</div>
+                            <div class="kpi-value"><span>N/A</span></div>
+                        </div>
+                        <div class="kpi-card highlight-warning">
+                            <div class="kpi-title">Scrubbed UDP</div>
+                            <div class="kpi-value" style="color: #facc15;"><span id="metric-blocked-udp">0</span> <span class="unit">pkts/s</span></div>
+                        </div>
+                    </section>
+
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3>UDP Volume Over Time</h3>
+                        </div>
+                        <div class="chart-container small-chart">
+                            <canvas id="trafficVolumeChartUdp"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel canvas-panel">
+                        <div class="panel-header">
+                            <h3>Live UDP Nodes</h3>
+                        </div>
+                        <div class="canvas-wrapper small-canvas">
+                            <canvas id="networkCanvasUdp"></canvas>
+                        </div>
+                    </div>
+                </div> <!-- End udp-col -->
+            </div> <!-- End split-dashboard content -->
+            </div> <!-- End panel-overview -->
+
+            <!-- User Management Panel -->
+            <div id="panel-users" class="content-panel hidden">
+                <section class="admin-section">
+                    <div class="panel admin-panel">
+                        <div class="panel-header">
+                            <h2><span>👥</span> Operator Management</h2>
+                            <div class="search-box">
+                                <input type="text" id="user-search" placeholder="Search operators...">
+                            </div>
+                        </div>
+                        <div class="admin-grid">
+                            <div class="admin-card" id="admin-add-user-card">
+                                <h3>Add New Operator</h3>
+                                <form id="add-user-form" class="admin-form">
+                                    <input type="text" id="new-username" placeholder="Username" required>
+                                    <div class="password-wrapper">
+                                        <input type="password" id="new-password" placeholder="Password" required>
+                                        <span class="password-toggle" data-target="new-password">👁️</span>
+                                    </div>
+                                    <button type="submit" class="action-btn positive">Create Operator</button>
+                                </form>
+                            </div>
+                            <div class="admin-card" id="admin-change-pass-card">
+                                <h3 id="change-pass-title">Change Password</h3>
+                                <form id="change-pass-form" class="admin-form">
+                                    <input type="text" id="change-username" placeholder="Target Username" required>
+                                    <div class="password-wrapper">
+                                        <input type="password" id="change-new-password" placeholder="New Password" required>
+                                        <span class="password-toggle" data-target="change-new-password">👁️</span>
+                                    </div>
+                                    <button type="submit" class="action-btn warning">Update Key</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="table-container mt-20" id="admin-users-table-container">
+                            <table class="data-table">
+                                <thead><tr><th>Operator ID</th><th>Role</th><th>Password</th><th>Actions</th></tr></thead>
+                                <tbody id="users-table-body">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Advanced Analytics Panel -->
+            <div id="panel-analytics" class="content-panel hidden">
+                <section class="analytics-row">
+                    <div class="panel wave-panel">
+                        <div class="panel-header">
+                            <h2><span>📊</span> Deep Packet Flow (Visual Waves)</h2>
+                            <span class="status-dot green"></span>
+                        </div>
+                        <div class="wave-container">
+                            <canvas id="waveCanvas"></canvas>
+                        </div>
+                        <div class="wave-legend">
+                            <span><i class="dot blue"></i> Ingress</span>
+                            <span><i class="dot orange"></i> UDP Flood</span>
+                            <span><i class="dot red"></i> TCP Syn</span>
+                        </div>
+                    </div>
+                </section>
+                <section class="metrics-grid">
+                    <div class="panel">
+                        <h3>Packet Timing Variance</h3>
+                        <div id="jitter-metric" class="big-metric">0.02ms</div>
+                    </div>
+                    <div class="panel">
+                        <h3>Payload Entropy</h3>
+                        <div id="entropy-metric" class="big-metric high-danger">4.8 (High)</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Threat Intel Panel -->
+            <div id="panel-intel" class="content-panel hidden">
+                <div class="intel-grid">
+                    <div class="panel intel-panel">
+                        <div class="panel-header"><h2>Global IP Reputation</h2></div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead><tr><th>Source</th><th>Risk Level</th><th>Known Origin</th><th>Category</th><th>Action</th></tr></thead>
+                                <tbody id="intel-table-body">
+                                    <!-- Dynamic Intel -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel alert-panel">
+                        <div class="panel-header"><h2>Active Threat Feed</h2></div>
+                        <div id="intel-feed" class="feed-container">
+                            <!-- Live intel messages -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Policy Rules Panel -->
+            <div id="panel-policy" class="content-panel hidden">
+                <div class="policy-grid" style="display:flex; flex-direction:column; gap:20px;">
+                    <!-- Top row: Fake/Placeholder Toggles -->
+                    <div class="panel">
+                        <div class="panel-header"><h2>Automated Security Rules</h2></div>
+                        <div class="policy-list">
+                            <div class="policy-item">
+                                <div class="policy-info">
+                                    <h3>Auto-Scrubbing</h3>
+                                    <p>Automatically block volumetric anomalies</p>
+                                </div>
+                                <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                            </div>
+                            <div class="policy-item">
+                                <div class="policy-info">
+                                    <h3>Rate Limiting</h3>
+                                    <p>Limit connections per source IP</p>
+                                </div>
+                                <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom row: Persistent Blacklist -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2><span>🚫</span> Persistent IP Blacklist</h2>
+                            <button id="refresh-blacklist-btn" class="action-btn" style="background:#374151; padding: 6px 12px; font-size: 11px;">Reload List</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Target IP Address</th>
+                                        <th>Block Timestamp</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blacklist-table-body">
+                                    <tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">Loading Blacklist...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incident Logs Panel -->
+            <div id="panel-logs" class="content-panel hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><span>📋</span> Historical Attack Logs</h2>
+                        <button id="refresh-logs-btn" class="action-btn positive" style="padding: 6px 12px; font-size: 11px;">Refresh Data</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Target IP</th>
+                                    <th>Protocol</th>
+                                    <th>Bandwidth / PPS</th>
+                                    <th>Threat Type</th>
+                                    <th>Risk Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Load logs by refreshing...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js?v=1.1"></script>
+</body>
+</html>
